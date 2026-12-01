@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <!-- Range per major (17.2.0 / 18.2.0 floor). -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="Umbraco.Cms.Search.Core" />
     <!-- Reads the active physical index (IActiveIndexManager); resolved optionally at runtime (ADR 0010). -->
     <PackageReference Include="Umbraco.Cms.Search.Provider.Examine" />
