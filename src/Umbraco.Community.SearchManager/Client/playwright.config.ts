@@ -7,7 +7,8 @@ const ci = !!process.env.CI;
 /**
  * The e2e suite: runs the specs against each selected sample site (`E2E_SITES`), starting the
  * sites itself. `bun run e2e` builds the client and the sites first (`e2e/prepare.ts`).
- * Specs named `*.umbraco-search.spec.ts` run only on the Umbraco Search sites.
+ * Specs named `*.umbraco-search.spec.ts` run only on the Umbraco Search sites; the others need
+ * core Examine, so they skip Umbraco 19's site (ADR 0024).
  */
 export default defineConfig<E2eOptions>({
   testDir: "e2e",
@@ -39,7 +40,7 @@ export default defineConfig<E2eOptions>({
       : []),
     {
       name: site.name,
-      testMatch: /\.spec\.ts$/,
+      testMatch: site.coreExamine ? /\.spec\.ts$/ : /\.umbraco-search\.spec\.ts$/,
       testIgnore: site.umbracoSearch ? [] : [/\.umbraco-search\.spec\.ts$/],
       dependencies: site.umbracoSearch ? [`${site.name}-setup`] : [],
       use: { site, baseURL: site.baseURL },

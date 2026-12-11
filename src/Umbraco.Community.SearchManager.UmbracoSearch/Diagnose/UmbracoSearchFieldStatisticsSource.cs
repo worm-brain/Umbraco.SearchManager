@@ -2,15 +2,12 @@ using Examine;
 using Examine.Lucene.Providers;
 using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core.Services;
-using Umbraco.Cms.Search.Core.Models.Configuration;
-using Umbraco.Cms.Search.Core.Services;
 using Umbraco.Cms.Search.Provider.Examine.Services;
 using Umbraco.Community.SearchManager.Core.Diagnose;
 using Umbraco.Community.SearchManager.Core.Explore;
 using Umbraco.Community.SearchManager.Features.Diagnose.Fields;
 using Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 using Umbraco.Community.SearchManager.UmbracoSearch.Indexes;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Diagnose;
 

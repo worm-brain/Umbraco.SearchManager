@@ -3,7 +3,6 @@ using Examine.Lucene.Indexing;
 using Lucene.Net.Index;
 using Lucene.Net.Search;
 using Lucene.Net.Util;
-using Umbraco.Cms.Infrastructure.Examine;
 using Umbraco.Community.SearchManager.Core.Explore;
 
 namespace Umbraco.Community.SearchManager.Features.Explore;
@@ -20,6 +19,13 @@ internal static class LuceneTerms
 
     /// <summary>Most terms counted per field in the fields panel before the result is marked sampled.</summary>
     public const int MaxFacetTerms = 5_000;
+
+    /// <summary>
+    /// The prefix core Examine gives a field's unanalysed copy (<c>UmbracoExamineFieldNames.RawFieldPrefix</c>
+    /// on Umbraco 17 and 18). Held here because Umbraco 19 removed that type with the rest of core Examine
+    /// (ADR 0024); an index without such fields simply has none to read.
+    /// </summary>
+    internal const string RawFieldPrefix = "__Raw_";
 
     /// <summary>
     /// The most common values of a field starting with a prefix, by document frequency (which
@@ -209,7 +215,7 @@ internal static class LuceneTerms
         }
 
         IBits? live = MultiFields.GetLiveDocs(reader);
-        string raw = UmbracoExamineFieldNames.RawFieldPrefix + field;
+        string raw = RawFieldPrefix + field;
         var stored = new HashSet<string>(StringComparer.Ordinal) { raw, field };
         return
         [

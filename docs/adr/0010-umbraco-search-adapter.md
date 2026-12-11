@@ -1,6 +1,6 @@
 # ADR 0010: The Umbraco Search adapter reads the Examine provider's active index
 
-- Status: Accepted
+- Status: Accepted; applies to the 17 and 18 lines. On 19 the adapter's sources are part of the main package (ADR 0024).
 - Date: 2026-10-12
 - Issue: List Umbraco Search indexes beside the Examine indexes
 

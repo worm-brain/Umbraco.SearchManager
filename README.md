@@ -125,8 +125,8 @@ what the results contain.
 
 ## Install
 
-The package comes in one line per Umbraco major: `17.x` versions for Umbraco 17 and `18.x`
-versions for Umbraco 18. Pick the line that matches your site:
+The package comes in one line per Umbraco major: `17.x` versions for Umbraco 17, `18.x` for
+Umbraco 18 and `19.x` for Umbraco 19. Pick the line that matches your site:
 
 ```sh
 # Umbraco 17
@@ -134,10 +134,13 @@ dotnet add package Umbraco.Community.SearchManager --version 17.0.0
 
 # Umbraco 18
 dotnet add package Umbraco.Community.SearchManager --version 18.0.0
+
+# Umbraco 19
+dotnet add package Umbraco.Community.SearchManager --version 19.0.0
 ```
 
-On a site that uses [Umbraco Search](https://github.com/umbraco/Umbraco.Cms.Search), add the
-adapter too, at the same version:
+On an Umbraco 17 or 18 site that uses [Umbraco Search](https://github.com/umbraco/Umbraco.Cms.Search),
+add the adapter too, at the same version:
 
 ```sh
 dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 17.0.0
@@ -145,7 +148,15 @@ dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 17.0.
 
 Use the newest version of your line listed on
 [NuGet](https://www.nuget.org/packages/Umbraco.Community.SearchManager). Without `--version`,
-`dotnet add package` picks the newest version overall, which is the `18.x` line.
+`dotnet add package` picks the newest version overall, which is the `19.x` line.
+
+### Umbraco 19
+
+Umbraco 19 replaced its built-in Examine integration with Umbraco Search. The `19.x` package works
+on Umbraco Search's indexes (`Umb_PublishedContent`, `Umb_Content`, `Umb_Media`, `Umb_Members`) and
+needs no adapter: Indexes, rebuilds with history, Explore and Diagnose all work on them. What the
+17 and 18 lines do for core Examine indexes (the core dashboard setting, recording rebuilds
+started outside Search Manager, indexes registered directly with Examine) does not apply on 19.
 
 ## Quick start
 
@@ -161,8 +172,9 @@ walks through a real job with screenshots.
 
 ## Configure
 
-The one setting lives under `SearchManager` in `appsettings.json`. The core Examine Management
-dashboard is hidden by default; to keep it as well:
+The one setting lives under `SearchManager` in `appsettings.json`. On Umbraco 17 and 18 the core
+Examine Management dashboard is hidden by default; to keep it as well (Umbraco 19 has no such
+dashboard):
 
 ```json
 {
@@ -181,9 +193,10 @@ default.
 | ------- | ------------ | ------------------------------- | ---- |
 | 17.x    | `17.*`       | 17.2.0 or later                 | 10   |
 | 18.x    | `18.*`       | 18.2.0 or later                 | 10   |
+| 19.x    | `19.*`       | built in (no adapter)           | 11   |
 
-Umbraco 16 and earlier are not supported. The main package never references Umbraco Search, so
-installing it does not upgrade Examine.
+Umbraco 16 and earlier are not supported. On 17 and 18 the main package never references Umbraco
+Search, so installing it does not upgrade Examine.
 
 ## Documentation
 

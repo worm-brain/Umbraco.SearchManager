@@ -1,7 +1,8 @@
 # Umbraco Search Manager documentation
 
-Umbraco Search Manager is a search index manager for the Umbraco 17 and 18 backoffice and a
-drop-in replacement for the Examine Management dashboard. The pages below follow
+Umbraco Search Manager is a search index manager for the Umbraco 17, 18 and 19 backoffice. On
+17 and 18 it is a drop-in replacement for the Examine Management dashboard; on 19 it works on
+Umbraco Search's indexes, which replaced core Examine. The pages below follow
 [Diataxis](https://diataxis.fr/): pick the kind that matches what you are trying to do.
 
 | If you want to... | Read |

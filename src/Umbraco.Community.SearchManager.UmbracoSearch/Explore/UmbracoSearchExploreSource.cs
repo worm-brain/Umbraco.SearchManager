@@ -5,22 +5,12 @@ using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.Entities;
 using Umbraco.Cms.Core.Services;
-using Umbraco.Cms.Infrastructure.Examine;
-using Umbraco.Cms.Search.Core.Configuration;
-using Umbraco.Cms.Search.Core.Models.Configuration;
-using Umbraco.Cms.Search.Core.Models.Searching;
-using Umbraco.Cms.Search.Core.Models.Searching.Sorting;
-using Umbraco.Cms.Search.Core.Services;
 using Umbraco.Cms.Search.Provider.Examine.Services;
 using Umbraco.Community.SearchManager.Core.Explore;
 using Umbraco.Community.SearchManager.UmbracoSearch.Indexes;
 using Umbraco.Extensions;
 using Direction = Umbraco.Cms.Core.Direction;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
-using SearchFieldNames = Umbraco.Cms.Search.Core.Constants.FieldNames;
-using SearchFilter = Umbraco.Cms.Search.Core.Models.Searching.Filtering.Filter;
 using SearchManagerFilter = Umbraco.Community.SearchManager.Core.Explore.Filter;
-using UmbracoSearcher = Umbraco.Cms.Search.Core.Services.ISearcher;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 
@@ -185,22 +175,21 @@ internal sealed class UmbracoSearchExploreSource : IExploreSource
         bool newestFirst = compilation.Query is null;
         string? culture = string.IsNullOrWhiteSpace(query.Culture) ? null : query.Culture;
 
-        Umbraco.Cms.Search.Core.Models.Searching.SearchResult result = await searcher.SearchAsync(
+        SearchResult result = await UmbracoSearchApi.SearchAsync(
+            searcher,
             target.Name,
-            query: compilation.Query,
-            filters: [.. compilation.Filters.Select(filter => filter.Filter)],
-            facets: null,
-            sorters: newestFirst
+            compilation.Query,
+            [.. compilation.Filters.Select(filter => filter.Filter)],
+            newestFirst
                 ? [new DateTimeOffsetSorter(SearchFieldNames.UpdateDate, Direction.Descending)]
                 : null,
-            culture: culture,
-            segment: null,
-            accessContext: AccessContext.BypassProtection(),
-            skip: query.Skip,
-            take: query.Take
+            culture,
+            query.Skip,
+            query.Take,
+            cancellationToken
         );
 
-        Document[] documents = [.. result.Documents];
+        SearchDocument[] documents = [.. result.Documents];
         IReadOnlyDictionary<Guid, IEntitySlim> entities = Entities(documents);
         IReadOnlyDictionary<Guid, IReadOnlyDictionary<string, IReadOnlyList<string>>> stored =
             StoredFields(target.Name, documents, culture);
@@ -366,11 +355,13 @@ internal sealed class UmbracoSearchExploreSource : IExploreSource
         );
 
     /// <summary>Reads the entities of the documents found, by key.</summary>
-    private Dictionary<Guid, IEntitySlim> Entities(Document[] documents)
+    private Dictionary<Guid, IEntitySlim> Entities(SearchDocument[] documents)
     {
         var entities = new Dictionary<Guid, IEntitySlim>();
         foreach (
-            IGrouping<UmbracoObjectTypes, Document> group in documents.GroupBy(d => d.ObjectType)
+            IGrouping<UmbracoObjectTypes, SearchDocument> group in documents.GroupBy(d =>
+                d.ObjectType
+            )
         )
         {
             foreach (
@@ -394,7 +385,7 @@ internal sealed class UmbracoSearchExploreSource : IExploreSource
     private IReadOnlyDictionary<
         Guid,
         IReadOnlyDictionary<string, IReadOnlyList<string>>
-    > StoredFields(string alias, Document[] documents, string? culture)
+    > StoredFields(string alias, SearchDocument[] documents, string? culture)
     {
         IIndex? physical = PhysicalIndex(alias);
         return physical is null || documents.Length == 0

@@ -1,6 +1,6 @@
 # ADR 0017: Hide the core Examine Management dashboard by default, through a settings endpoint
 
-- Status: Accepted
+- Status: Accepted; applies to the 17 and 18 lines. Umbraco 19 has no Examine Management dashboard, so the setting does nothing there (ADR 0024).
 - Date: 2026-10-12
 - Issue: Hide the core Examine Management dashboard by default
 

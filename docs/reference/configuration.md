@@ -7,7 +7,7 @@ configuration source, such as environment variables: `SearchManager__HideCoreExa
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `HideCoreExamineDashboard` | `true` | Hides the core **Settings > Examine Management** dashboard and its field modals, so Search Manager is the one place for indexes. Set `false` to show both. Uninstalling the package brings the dashboard back with no clean-up. |
+| `HideCoreExamineDashboard` | `true` | Hides the core **Settings > Examine Management** dashboard and its field modals, so Search Manager is the one place for indexes. Set `false` to show both. Uninstalling the package brings the dashboard back with no clean-up. Umbraco 17 and 18 only: Umbraco 19 has no Examine Management dashboard, so the setting does nothing there. |
 
 A full example with the defaults:
 

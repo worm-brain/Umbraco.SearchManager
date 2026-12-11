@@ -1,0 +1,9 @@
+<Project>
+  <!-- Replaces Build on Umbraco 19 (see Directory.Build.targets). -->
+  <Target Name="Build">
+    <Message
+      Importance="high"
+      Text="Skipping $(MSBuildProjectName): on Umbraco 19 its sources are part of Umbraco.Community.SearchManager."
+    />
+  </Target>
+</Project>

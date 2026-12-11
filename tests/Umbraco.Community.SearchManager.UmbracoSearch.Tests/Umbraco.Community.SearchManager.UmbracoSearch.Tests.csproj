@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Tests for the Umbraco Search adapter package. -->
+  <!--
+    Tests for the Umbraco Search adapter package. On 19 the adapter's sources are compiled into the main
+    package (ADR 0024), so the same tests run against it.
+  -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Umbraco.Community.SearchManager.UmbracoSearch.Tests</RootNamespace>
@@ -9,7 +12,11 @@
     <!-- Pin the versions we develop against for this major (the packages float from their floors). -->
     <PackageReference Include="Umbraco.Cms.Web.Website" VersionOverride="$(UmbracoDevVersion)" />
     <PackageReference Include="Umbraco.Cms.Api.Management" VersionOverride="$(UmbracoDevVersion)" />
-    <PackageReference Include="Umbraco.Cms.Examine.Lucene" VersionOverride="$(UmbracoDevVersion)" />
+    <PackageReference
+      Include="Umbraco.Cms.Examine.Lucene"
+      VersionOverride="$(UmbracoDevVersion)"
+      Condition="'$(UmbracoMajor)' != '19'"
+    />
     <PackageReference
       Include="Umbraco.Cms.Search.Core"
       VersionOverride="$(UmbracoSearchDevVersion)"
@@ -19,11 +26,23 @@
       VersionOverride="$(UmbracoSearchDevVersion)"
     />
     <!-- Patched versions of Umbraco's transitive dependencies (Directory.Packages.props). Remove once Umbraco ships them. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference
+      Include="System.Security.Cryptography.Pkcs"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
-    <PackageReference Include="Microsoft.Extensions.Identity.Core" />
-    <PackageReference Include="System.Security.Cryptography.Xml" />
-    <PackageReference Include="MessagePack" />
+    <PackageReference
+      Include="Microsoft.Extensions.Identity.Core"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
+    <PackageReference
+      Include="System.Security.Cryptography.Xml"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
+    <PackageReference
+      Include="MessagePack"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
@@ -34,6 +53,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The per-major names of the Umbraco Search types; global usings do not cross assemblies. -->
+    <Compile
+      Include="..\..\src\Umbraco.Community.SearchManager.UmbracoSearch\UmbracoSearchTypes.V*.cs"
+      Link="UmbracoSearchTypes\%(Filename)%(Extension)"
+    />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UmbracoMajor)' != '19'">
     <ProjectReference Include="..\..\src\Umbraco.Community.SearchManager.UmbracoSearch\Umbraco.Community.SearchManager.UmbracoSearch.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UmbracoMajor)' == '19'">
+    <ProjectReference Include="..\..\src\Umbraco.Community.SearchManager\Umbraco.Community.SearchManager.csproj" />
   </ItemGroup>
 </Project>

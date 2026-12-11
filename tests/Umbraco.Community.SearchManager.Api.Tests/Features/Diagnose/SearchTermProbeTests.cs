@@ -17,7 +17,9 @@ public sealed class SearchTermProbeTests : IDisposable
     public void Parts_ExamineFullTextQuery_PhraseRanksAndEachWordIsRequiredAsWordOrPrefix()
     {
         // Arrange
-        Query query = FullTextType.GenerateQuery("nodeName", "opening hours", _analyzer);
+        // Nullable from Examine 4 (Umbraco 19) on.
+        Query? query = FullTextType.GenerateQuery("nodeName", "opening hours", _analyzer);
+        Assert.NotNull(query);
 
         // Act
         IReadOnlyList<SearchTermPart> parts = SearchTermProbe.Parts(query);

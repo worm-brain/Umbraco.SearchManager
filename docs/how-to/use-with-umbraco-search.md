@@ -17,6 +17,10 @@ It needs Umbraco Search 17.2.0 or later on Umbraco 17, or 18.2.0 or later on Umb
 configuration is needed. The main package never references Umbraco Search, so a site without the
 adapter keeps the Examine version Umbraco ships with.
 
+On Umbraco 19, Umbraco Search is part of Umbraco and the `19.x` main package includes the adapter,
+so there is nothing to add. Core Examine indexes do not exist on 19, so the rest of this page
+applies without the "beside the core indexes" part.
+
 ## What changes in the Indexes view
 
 - Umbraco Search indexes such as `Umb_PublishedContent` are listed with an **Umbraco Search**
