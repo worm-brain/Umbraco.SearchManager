@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    On Umbraco 19 the main package compiles this project's sources (ADR 0024), so building this project too would
+    define every adapter type twice. A 19 build therefore replaces Build, as the sample sites do for the other
+    majors. This file is imported after the SDK's targets, so the import below can replace Build; the import is
+    conditional because a redefined target replaces the original even when its own condition is false.
+  -->
+  <Import Project="SkipOn19.targets" Condition="'$(UmbracoMajor)' == '19'" />
+</Project>
