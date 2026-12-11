@@ -42,19 +42,13 @@ internal static class LuceneTerms
     )
     {
         var top = new List<TermCount>();
-        bool sampled = Scan(
-            reader,
-            field,
-            valueType,
-            limit,
-            (value, terms) =>
+        bool sampled = Scan(reader, field, valueType, limit, (value, terms) =>
+        {
+            if (value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             {
-                if (value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                {
-                    top.Add(new TermCount(value, terms.DocFreq));
-                }
+                top.Add(new TermCount(value, terms.DocFreq));
             }
-        );
+        });
         return (WithDisplay(reader, field, valueType, Order(top, take), null), sampled);
     }
 
@@ -76,29 +70,23 @@ internal static class LuceneTerms
         IBits? live = MultiFields.GetLiveDocs(reader);
         var counts = new List<TermCount>();
         DocsEnum? docs = null;
-        bool sampled = Scan(
-            reader,
-            field,
-            valueType,
-            MaxFacetTerms,
-            (value, terms) =>
+        bool sampled = Scan(reader, field, valueType, MaxFacetTerms, (value, terms) =>
+        {
+            docs = terms.Docs(live, docs, DocsFlags.NONE);
+            long count = 0;
+            while (docs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
             {
-                docs = terms.Docs(live, docs, DocsFlags.NONE);
-                long count = 0;
-                while (docs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                if (documents.Get(docs.DocID))
                 {
-                    if (documents.Get(docs.DocID))
-                    {
-                        count++;
-                    }
-                }
-
-                if (count > 0)
-                {
-                    counts.Add(new TermCount(value, count));
+                    count++;
                 }
             }
-        );
+
+            if (count > 0)
+            {
+                counts.Add(new TermCount(value, count));
+            }
+        });
         return (WithDisplay(reader, field, valueType, Order(counts, take), documents), sampled);
     }
 

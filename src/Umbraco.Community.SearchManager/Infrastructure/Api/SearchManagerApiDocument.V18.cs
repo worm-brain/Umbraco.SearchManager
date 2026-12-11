@@ -23,51 +23,46 @@ internal static partial class SearchManagerApiDocument
         // MVC ones the controllers format with. Web defaults match the backoffice's camelCase;
         // strict number handling makes counts "integer" rather than "integer or string", so the
         // client generated from this document matches the one generated from Umbraco 17's.
-        builder.Services.Configure<HttpJsonOptions>(
-            SearchManagerApi.Name,
-            options =>
-            {
-                options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-                options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
-            }
-        );
+        builder.Services.Configure<HttpJsonOptions>(SearchManagerApi.Name, options =>
+        {
+            options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+            options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+        });
 
-        builder.AddBackOfficeOpenApiDocument(
-            SearchManagerApi.Name,
-            document =>
-                document
-                    .WithTitle(Title)
-                    .WithBackOfficeAuthentication()
-                    .WithJsonOptions(SearchManagerApi.Name)
-                    .ConfigureOpenApiOptions(options =>
-                    {
-                        options.AddDocumentTransformer(
-                            (doc, _, _) =>
+        builder.AddBackOfficeOpenApiDocument(SearchManagerApi.Name, document =>
+            document
+                .WithTitle(Title)
+                .WithBackOfficeAuthentication()
+                .WithJsonOptions(SearchManagerApi.Name)
+                .ConfigureOpenApiOptions(options =>
+                {
+                    options.AddDocumentTransformer(
+                        (doc, _, _) =>
+                        {
+                            doc.Info.Version = "1.0";
+                            return Task.CompletedTask;
+                        }
+                    );
+
+                    // The bare action name as the operation id, as on Umbraco 17, so the
+                    // generated client has short method names (getIndexes, searchExplore).
+                    options.AddOperationTransformer(
+                        (operation, context, _) =>
+                        {
+                            if (
+                                context.Description.ActionDescriptor.RouteValues.TryGetValue(
+                                    "action",
+                                    out string? action
+                                ) && !string.IsNullOrEmpty(action)
+                            )
                             {
-                                doc.Info.Version = "1.0";
-                                return Task.CompletedTask;
+                                operation.OperationId = action;
                             }
-                        );
 
-                        // The bare action name as the operation id, as on Umbraco 17, so the
-                        // generated client has short method names (getIndexes, searchExplore).
-                        options.AddOperationTransformer(
-                            (operation, context, _) =>
-                            {
-                                if (
-                                    context.Description.ActionDescriptor.RouteValues.TryGetValue(
-                                        "action",
-                                        out string? action
-                                    ) && !string.IsNullOrEmpty(action)
-                                )
-                                {
-                                    operation.OperationId = action;
-                                }
-
-                                return Task.CompletedTask;
-                            }
-                        );
-                    })
+                            return Task.CompletedTask;
+                        }
+                    );
+                })
         );
     }
 }

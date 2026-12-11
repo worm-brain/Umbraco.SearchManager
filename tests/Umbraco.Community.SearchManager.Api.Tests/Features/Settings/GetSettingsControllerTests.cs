@@ -31,8 +31,9 @@ public class GetSettingsControllerTests
                 }
             )
             .Build();
-        SearchManagerOptions options =
-            configuration.GetSection(SearchManagerOptions.SectionName).Get<SearchManagerOptions>()
+        SearchManagerOptions options = configuration
+            .GetSection(SearchManagerOptions.SectionName)
+            .Get<SearchManagerOptions>()
             ?? new SearchManagerOptions();
         var controller = new GetSettingsController(Options.Create(options));
 

@@ -86,8 +86,7 @@ internal sealed class ExamineNodePresenceSource(
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(request);
 
-        IIndex index =
-            _targets.IndexOf(target)
+        IIndex index = _targets.IndexOf(target)
             ?? throw new NotSupportedException(
                 $"{target.Name} is a searcher; test a query against one of its indexes."
             );

@@ -232,10 +232,7 @@ public sealed class ExamineExploreSourceExplainTests : IDisposable
     public async Task ExplainAsync_TargetWithoutTheCapability_IsNotSupported()
     {
         // Arrange
-        ExploreTarget target = _target with
-        {
-            Capabilities = new ExploreCapabilities(true, true),
-        };
+        ExploreTarget target = _target with { Capabilities = new ExploreCapabilities(true, true) };
 
         // Act
         Task Explain() =>

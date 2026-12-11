@@ -33,9 +33,8 @@ public class CoreRebuildRecordingComposerTests
             () => Assert.Same(decorator, provider.GetRequiredService<IIndexRebuilder>()),
             () => Assert.True(decorator.PopulatorsWrapped),
             () =>
-                Assert.All(
-                    ((PopulatorRebuilder)decorator.Inner).Populators,
-                    populator => Assert.IsType<RecordingIndexPopulator>(populator)
+                Assert.All(((PopulatorRebuilder)decorator.Inner).Populators, populator =>
+                    Assert.IsType<RecordingIndexPopulator>(populator)
                 )
         );
     }

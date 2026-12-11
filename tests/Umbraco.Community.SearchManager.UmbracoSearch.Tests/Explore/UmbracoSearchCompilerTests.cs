@@ -195,11 +195,8 @@ public class UmbracoSearchCompilerTests
     }
 
     private static UmbracoSearchCompilation Compile(params Filter[] filters) =>
-        UmbracoSearchCompiler.Compile(
-            filters,
-            Fields,
-            Today,
-            alias => alias == "blogPost" ? [BlogPost] : []
+        UmbracoSearchCompiler.Compile(filters, Fields, Today, alias =>
+            alias == "blogPost" ? [BlogPost] : []
         );
 
     private static string Describe(CompiledFilter filter) =>

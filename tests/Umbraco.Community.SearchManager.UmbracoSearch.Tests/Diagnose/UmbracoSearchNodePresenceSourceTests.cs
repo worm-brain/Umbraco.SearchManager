@@ -119,14 +119,10 @@ public class UmbracoSearchNodePresenceSourceTests
             );
 
         // Assert
-        Assert.All(
-            _filtersSent,
-            filters =>
-                Assert.Contains(
-                    filters!.OfType<KeywordFilter>(),
-                    filter =>
-                        filter.FieldName == "Umb_Id" && filter.Values.Contains(Key.ToString("D"))
-                )
+        Assert.All(_filtersSent, filters =>
+            Assert.Contains(filters!.OfType<KeywordFilter>(), filter =>
+                filter.FieldName == "Umb_Id" && filter.Values.Contains(Key.ToString("D"))
+            )
         );
     }
 
