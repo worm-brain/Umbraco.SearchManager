@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-11
-- Issue: worm-brain/planning#100 (Build SearchManager's Umbraco 19 line on Umbraco Search)
+- Issue: Build the Umbraco 19 line on Umbraco Search
 - Amends: ADR 0010, ADR 0017, ADR 0022
 
 ## Context
@@ -10,8 +10,8 @@
 Umbraco 19 (released 2026-12-10, short-term support, `net11.0`) removes the built-in Examine
 integration and makes Umbraco Search part of Umbraco: an Examine 4 provider with the indexes
 `Umb_PublishedContent`, `Umb_Content`, `Umb_Media` and `Umb_Members`, and its own Search items under
-Settings. The package standard (planning#94) gives every package a 19 line on `net11.0`. Jack chose
-option 1 of planning#100: one 19.x package with a reduced scope.
+Settings. Every package of the family gets a 19 line on `net11.0`. The maintainer chose one 19.x
+package with a reduced scope over a separate Umbraco Search-only package.
 
 ## Findings (verified 2026-12-11 against the restored 19.0.0 packages and `@umbraco-cms/backoffice` 19.0.0)
 
@@ -58,8 +58,7 @@ option 1 of planning#100: one 19.x package with a reduced scope.
   The setting and `GET /settings` keep their shape so one client serves every major; excluding the
   missing aliases is harmless.
 - **Separate menu item stays.** Search Manager keeps its own Settings menu item on 19 rather than
-  contributing workspace views to `Umb.Workspace.SearchIndex` (open question in planning#100,
-  conservative choice). **No plain Examine source on 19** for indexes a site registers directly with
+  contributing workspace views to `Umb.Workspace.SearchIndex` (the smaller change). **No plain Examine source on 19** for indexes a site registers directly with
   Examine (the other open question): out of scope until someone asks.
 - **Samples and tests.** One 19 sample site, `SearchManager.Site19` (Umbraco Search is built in). The
   core-Examine tests in `Api.Tests` run on 17/18 only; `UmbracoSearch.Tests` runs on every major,
