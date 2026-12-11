@@ -4,21 +4,12 @@ using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
-using Umbraco.Cms.Infrastructure.Examine;
-using Umbraco.Cms.Search.Core.Models.Searching;
-using Umbraco.Cms.Search.Core.Models.Searching.Filtering;
-using Umbraco.Cms.Search.Core.Services;
-using Umbraco.Cms.Search.Core.Services.ContentIndexing;
 using Umbraco.Cms.Search.Provider.Examine.Services;
 using Umbraco.Community.SearchManager.Core.Diagnose;
 using Umbraco.Community.SearchManager.Core.Explore;
 using Umbraco.Community.SearchManager.UmbracoSearch.Diagnose;
 using Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 using ExploreFilter = Umbraco.Community.SearchManager.Core.Explore.Filter;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
-using SearchFilter = Umbraco.Cms.Search.Core.Models.Searching.Filtering.Filter;
-using SearchResult = Umbraco.Cms.Search.Core.Models.Searching.SearchResult;
-using UmbracoSearcher = Umbraco.Cms.Search.Core.Services.ISearcher;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Tests.Diagnose;
 
@@ -186,7 +177,7 @@ public class UmbracoSearchNodePresenceSourceTests
         _searcher
             .SearchAsync(default!)
             .ReturnsForAnyArgs(
-                new SearchResult(total, [new Document(Key, UmbracoObjectTypes.Document)], [])
+                new SearchResult(total, [new SearchDocument(Key, UmbracoObjectTypes.Document)], [])
             )
             .AndDoes(call => _filtersSent.Add(call.ArgAt<IEnumerable<SearchFilter>?>(2)));
 

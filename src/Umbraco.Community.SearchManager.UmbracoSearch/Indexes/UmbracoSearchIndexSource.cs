@@ -4,18 +4,11 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Models;
-using Umbraco.Cms.Infrastructure.Examine;
-using Umbraco.Cms.Search.Core.Configuration;
-using Umbraco.Cms.Search.Core.Models.Configuration;
-using Umbraco.Cms.Search.Core.Models.Indexing;
-using Umbraco.Cms.Search.Core.Services;
-using Umbraco.Cms.Search.Core.Services.ContentIndexing;
 using Umbraco.Cms.Search.Provider.Examine.Configuration;
 using Umbraco.Cms.Search.Provider.Examine.Services;
 using Umbraco.Community.SearchManager.Core.Indexes;
 using Umbraco.Community.SearchManager.Features.Indexes;
 using Umbraco.Community.SearchManager.Features.Rebuilds;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Indexes;
 
@@ -149,7 +142,7 @@ internal sealed class UmbracoSearchIndexSource : IIndexSource
         )
         {
             cancellationToken.ThrowIfCancellationRequested();
-            result.Add(await DescribeAsync(registration));
+            result.Add(await DescribeAsync(registration, cancellationToken));
         }
 
         return result;
@@ -377,8 +370,12 @@ internal sealed class UmbracoSearchIndexSource : IIndexSource
 
     /// <summary>Builds the summary for one registration. Never throws for a broken index.</summary>
     /// <param name="registration">The registration.</param>
+    /// <param name="cancellationToken">Cancels the metadata read (Umbraco 19).</param>
     /// <returns>The summary.</returns>
-    private async Task<IndexSummary> DescribeAsync(ContentIndexRegistration registration)
+    private async Task<IndexSummary> DescribeAsync(
+        ContentIndexRegistration registration,
+        CancellationToken cancellationToken
+    )
     {
         string alias = registration.IndexAlias;
         bool examineBacked = IsExamineBacked(registration) && _activeIndexManager is not null;
@@ -399,13 +396,18 @@ internal sealed class UmbracoSearchIndexSource : IIndexSource
         {
             try
             {
-                IndexMetadata metadata = await indexer.GetMetadataAsync(alias);
+                IndexMetadata metadata = await UmbracoSearchApi.GetMetadataAsync(
+                    indexer,
+                    alias,
+                    cancellationToken
+                );
                 health = MapHealth(metadata.HealthStatus);
                 documents = metadata.DocumentCount;
                 properties["Provider"] = metadata.ProviderName;
             }
 #pragma warning disable CA1031 // A broken index must be listed as corrupt, whatever it throws.
-            catch (Exception exception)
+            // A cancelled request (Umbraco 19 forwards the token) is not a broken index.
+            catch (Exception exception) when (exception is not OperationCanceledException)
 #pragma warning restore CA1031
             {
                 _logger.MetadataFailed(exception, alias);

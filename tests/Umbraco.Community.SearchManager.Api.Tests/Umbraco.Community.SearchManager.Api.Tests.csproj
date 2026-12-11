@@ -9,14 +9,35 @@
     <!-- Pin the Umbraco version we develop against for this major (the package itself floats from the floor). -->
     <PackageReference Include="Umbraco.Cms.Web.Website" VersionOverride="$(UmbracoDevVersion)" />
     <PackageReference Include="Umbraco.Cms.Api.Management" VersionOverride="$(UmbracoDevVersion)" />
-    <PackageReference Include="Umbraco.Cms.Examine.Lucene" VersionOverride="$(UmbracoDevVersion)" />
+    <PackageReference
+      Include="Umbraco.Cms.Examine.Lucene"
+      VersionOverride="$(UmbracoDevVersion)"
+      Condition="'$(UmbracoMajor)' != '19'"
+    />
+    <PackageReference
+      Include="Umbraco.Cms.Search.Provider.Examine"
+      VersionOverride="$(UmbracoSearchDevVersion)"
+      Condition="'$(UmbracoMajor)' == '19'"
+    />
     <PackageReference Include="Umbraco.Cms.Persistence.Sqlite" />
     <!-- Patched versions of Umbraco's transitive dependencies (Directory.Packages.props). Remove once Umbraco ships them. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference
+      Include="System.Security.Cryptography.Pkcs"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
-    <PackageReference Include="Microsoft.Extensions.Identity.Core" />
-    <PackageReference Include="System.Security.Cryptography.Xml" />
-    <PackageReference Include="MessagePack" />
+    <PackageReference
+      Include="Microsoft.Extensions.Identity.Core"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
+    <PackageReference
+      Include="System.Security.Cryptography.Xml"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
+    <PackageReference
+      Include="MessagePack"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
@@ -25,6 +46,20 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!--
+    Umbraco 19 has no built-in Examine integration, so the package leaves out the core Examine sources and the
+    core rebuild recording there (ADR 0024); their tests run on 17 and 18 only. The Umbraco Search sources the
+    19 package compiles instead are tested in Umbraco.Community.SearchManager.UmbracoSearch.Tests.
+  -->
+  <ItemGroup Condition="'$(UmbracoMajor)' == '19'">
+    <Compile Remove="Features\Diagnose\ExamineAnalyzerSourceTests.cs" />
+    <Compile Remove="Features\Diagnose\ExamineFieldStatisticsSourceTests.cs" />
+    <Compile Remove="Features\Diagnose\ExamineNodePresenceSourceTests.cs" />
+    <Compile Remove="Features\Explore\ExamineExploreSource*Tests.cs" />
+    <Compile Remove="Features\Indexes\ExamineIndexSourceTests.cs" />
+    <Compile Remove="Features\Rebuilds\External\**" />
   </ItemGroup>
 
   <ItemGroup>

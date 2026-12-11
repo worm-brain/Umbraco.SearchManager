@@ -12,6 +12,8 @@
     <Product>Umbraco.Community.SearchManager</Product>
     <Title>Umbraco Search Manager</Title>
     <Description>A search index manager for the Umbraco backoffice and a drop-in replacement for the Examine Management dashboard.</Description>
+    <Description Condition="'$(UmbracoMajor)' == '19'"
+      >A search index manager for the Umbraco backoffice: explore, diagnose and queue rebuilds of Umbraco Search indexes.</Description>
     <PackageTags>umbraco;umbraco-marketplace;search;examine;lucene;indexes</PackageTags>
     <!--
       One package version line per Umbraco major: 17.x.y for Umbraco 17, 18.x.y for 18. Releases set
@@ -25,7 +27,32 @@
     <!-- Range per major. -->
     <PackageReference Include="Umbraco.Cms.Web.Website" />
     <PackageReference Include="Umbraco.Cms.Api.Management" />
-    <PackageReference Include="Umbraco.Cms.Examine.Lucene" />
+    <PackageReference Include="Umbraco.Cms.Examine.Lucene" Condition="'$(UmbracoMajor)' != '19'" />
+  </ItemGroup>
+
+  <!--
+    Umbraco 19 (ADR 0024): the built-in Examine integration is gone and Umbraco Search is part of Umbraco, so the
+    19.x package is one package. It leaves out the core Examine sources and the core rebuild recording, which
+    need the removed APIs, and compiles the Umbraco Search adapter's sources in instead. The adapter project is
+    not built or packed on 19.
+  -->
+  <ItemGroup Condition="'$(UmbracoMajor)' == '19'">
+    <!-- Reads the Examine provider's active physical index (IActiveIndexManager), as the adapter does on 17/18. -->
+    <PackageReference Include="Umbraco.Cms.Search.Provider.Examine" />
+    <Compile Remove="Features\Indexes\ExamineIndexSource.cs" />
+    <Compile Remove="Features\Explore\ExamineExploreSource.cs" />
+    <Compile Remove="Features\Diagnose\Nodes\ExamineNodePresenceSource.cs" />
+    <Compile Remove="Features\Diagnose\Fields\ExamineFieldStatisticsSource.cs" />
+    <Compile Remove="Features\Diagnose\Analysis\ExamineAnalyzerSource.cs" />
+    <Compile Remove="Features\Rebuilds\External\**" />
+    <Compile
+      Include="..\Umbraco.Community.SearchManager.UmbracoSearch\**\*.cs"
+      Exclude="..\Umbraco.Community.SearchManager.UmbracoSearch\bin\**;..\Umbraco.Community.SearchManager.UmbracoSearch\obj\**"
+      Link="UmbracoSearch\%(RecursiveDir)%(Filename)%(Extension)"
+    />
+    <InternalsVisibleTo Include="Umbraco.Community.SearchManager.UmbracoSearch.Tests" />
+    <!-- NSubstitute's proxies of the 19-only internal IIndexDiagnosticsFactory (IndexDiagnostics.V19.cs). -->
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
   <ItemGroup>

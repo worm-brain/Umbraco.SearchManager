@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using Umbraco.Cms.Core.Events;
-using Umbraco.Cms.Search.Core.Notifications;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Indexes;
 

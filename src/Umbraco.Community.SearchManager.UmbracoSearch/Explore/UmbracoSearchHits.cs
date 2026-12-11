@@ -1,6 +1,5 @@
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.Entities;
-using Umbraco.Cms.Search.Core.Models.Searching;
 using Umbraco.Community.SearchManager.Core.Explore;
 using Umbraco.Extensions;
 
@@ -19,7 +18,7 @@ internal static class UmbracoSearchHits
     /// <param name="culture">The culture searched, or null.</param>
     /// <returns>The hit.</returns>
     internal static ExploreHit ToHit(
-        Document document,
+        SearchDocument document,
         IEntitySlim? entity,
         IReadOnlyDictionary<string, IReadOnlyList<string>>? fields,
         string? culture

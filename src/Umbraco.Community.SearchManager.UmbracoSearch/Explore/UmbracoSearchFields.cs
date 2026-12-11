@@ -1,6 +1,5 @@
 using Umbraco.Cms.Search.Provider.Examine.Configuration;
 using Umbraco.Community.SearchManager.Core.Explore;
-using SearchFieldNames = Umbraco.Cms.Search.Core.Constants.FieldNames;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 

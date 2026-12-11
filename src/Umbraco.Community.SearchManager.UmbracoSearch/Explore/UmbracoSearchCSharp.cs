@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Umbraco.Cms.Search.Core.Models.Searching.Filtering;
 using Umbraco.Community.SearchManager.Core.Explore;
-using SearchFilter = Umbraco.Cms.Search.Core.Models.Searching.Filtering.Filter;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 
