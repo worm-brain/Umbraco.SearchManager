@@ -4,6 +4,7 @@
     <Project Path="samples/SearchManager.SearchSite18/SearchManager.SearchSite18.csproj" />
     <Project Path="samples/SearchManager.Site17/SearchManager.Site17.csproj" />
     <Project Path="samples/SearchManager.Site18/SearchManager.Site18.csproj" />
+    <Project Path="samples/SearchManager.Site19/SearchManager.Site19.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Umbraco.Community.SearchManager.Core/Umbraco.Community.SearchManager.Core.csproj" />
