@@ -15,7 +15,7 @@
   -->
   <PropertyGroup Condition="'$(UmbracoMajor)' == '17'">
     <UmbracoPackageRange>[17.0.0, 18.0.0)</UmbracoPackageRange>
-    <UmbracoDevVersion>17.8.2</UmbracoDevVersion>
+    <UmbracoDevVersion>17.9.0</UmbracoDevVersion>
     <UmbracoSearchRange>[17.2.0, 18.0.0)</UmbracoSearchRange>
     <UmbracoSearchDevVersion>17.2.0</UmbracoSearchDevVersion>
   </PropertyGroup>
@@ -74,9 +74,9 @@
   </ItemGroup>
 
   <ItemGroup Label="Testing">
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="11.0.1" />
-    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
   </ItemGroup>
 </Project>
