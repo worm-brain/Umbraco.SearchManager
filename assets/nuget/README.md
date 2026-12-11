@@ -8,7 +8,8 @@ search any index with click-to-filter chips instead of hand-written Lucene.
 
 ## Install
 
-One package line per Umbraco major: `17.x` for Umbraco 17, `18.x` for Umbraco 18.
+One package line per Umbraco major: `17.x` for Umbraco 17, `18.x` for Umbraco 18, `19.x` for
+Umbraco 19.
 
 ```sh
 # Umbraco 17
@@ -16,12 +17,16 @@ dotnet add package Umbraco.Community.SearchManager --version 17.0.0
 
 # Umbraco 18
 dotnet add package Umbraco.Community.SearchManager --version 18.0.0
+
+# Umbraco 19
+dotnet add package Umbraco.Community.SearchManager --version 19.0.0
 ```
 
-Use the newest version of your line. Without `--version`, the newest overall is the `18.x` line.
+Use the newest version of your line. Without `--version`, the newest overall is the `19.x` line.
 
-On a site that uses Umbraco Search, add `Umbraco.Community.SearchManager.UmbracoSearch` at the
-same version as well.
+On an Umbraco 17 or 18 site that uses Umbraco Search, add
+`Umbraco.Community.SearchManager.UmbracoSearch` at the same version as well. Umbraco 19 replaced
+core Examine with Umbraco Search, and the `19.x` package works on its indexes with no adapter.
 
 ## Quick start
 

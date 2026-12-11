@@ -2,9 +2,24 @@
 
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow the Umbraco major
-(17.x for Umbraco 17, 18.x for Umbraco 18).
+(17.x for Umbraco 17, 18.x for Umbraco 18, 19.x for Umbraco 19).
 
 ## [Unreleased]
+
+### Added
+
+- An Umbraco 19 line (`19.x`, .NET 11). Umbraco 19 replaced its built-in Examine integration with
+  Umbraco Search, so the `19.x` package works on Umbraco Search's indexes (`Umb_PublishedContent`,
+  `Umb_Content`, `Umb_Media`, `Umb_Members`): Indexes, rebuilds with history, Explore, Diagnose and
+  the Search Manager box on Umbraco Search's index page, with no adapter package to add. The core
+  Examine features of 17 and 18 (the `HideCoreExamineDashboard` setting, recording rebuilds started
+  outside Search Manager, indexes registered directly with Examine) are not part of the 19 line.
+
+### Changed
+
+- The backoffice client authenticates its API calls through the backoffice's own HTTP client
+  configuration where Umbraco provides it (17.3 and later, 18 and 19), so Umbraco's own error
+  handling applies to Search Manager's calls on 17.3+, 18 and 19.
 
 ### Fixed
 
