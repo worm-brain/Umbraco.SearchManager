@@ -4,11 +4,14 @@ import { openExplore, openIndexes, resultsCount, searchBox, waitForSeededIndex }
 /** Umbraco Search's published content index (Examine provider). */
 const PUBLISHED = "Umb_PublishedContent";
 
-test("lists Umbraco Search indexes beside the core Examine ones, with the engine filter", async ({ page }) => {
+test("lists Umbraco Search indexes beside the core Examine ones, with the engine filter", async ({ page, site }) => {
   await openIndexes(page, PUBLISHED);
 
-  await expect(page.getByRole("group", { name: "Engine" })).toBeVisible();
-  await page.getByRole("button", { name: /^Umbraco Search \(\d+\)$/ }).click();
+  // Umbraco 19 has no core Examine indexes (ADR 0024), so it lists one engine and no filter.
+  if (site.coreExamine) {
+    await expect(page.getByRole("group", { name: "Engine" })).toBeVisible();
+    await page.getByRole("button", { name: /^Umbraco Search \(\d+\)$/ }).click();
+  }
   await expect(page.getByText("ExternalIndex", { exact: true })).toHaveCount(0);
   await expect(page.getByText(PUBLISHED, { exact: true }).first()).toBeVisible();
 });
