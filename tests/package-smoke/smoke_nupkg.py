@@ -1,20 +1,23 @@
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["umbraco-spawn-harness @ git+https://github.com/worm-brain/umbraco-spawn-harness@v0.1.0"]
+# dependencies = ["umbraco-spawn-harness @ git+https://github.com/worm-brain/umbraco-spawn-harness@v0.2.0"]
 # ///
 """Pre-publish smoke test of the packed Search Manager nupkgs.
 
 For each Umbraco version of one major, spawns clean sites with umbraco-spawn-harness, installs the
 packages from a local folder of packed .nupkg files, builds and starts each site (the first start
 runs the unattended install), signs in as the admin and checks that the packages work as installed
-from NuGet. Two sites per version:
+from NuGet. Two sites per version on 17 and 18:
 
 - plain: Umbraco.Community.SearchManager alone, with zero configuration
 - umbraco-search: the main package, the Umbraco.Community.SearchManager.UmbracoSearch adapter and
   Umbraco Search (core and Examine provider) at the adapter's floor, turned on by a composer the
   script writes into the site, as a site owner would
 
-Checks on every site:
+On 19 there is one site per version: Umbraco Search is part of Umbraco, the main package carries the
+adapter's sources and there is no adapter package (ADR 0024), so the package is installed alone.
+
+Checks on every 17/18 site:
 
 - the site runs the exact Umbraco version asked for (no silent upgrade past the floor)
 - the backoffice lists the package manifest, and umbraco-package.json and the client bundle (with
@@ -27,6 +30,10 @@ Checks on every site:
 And on the umbraco-search site: the indexes list Umbraco Search's indexes (engine
 `umbraco-search`) without their physical Umb_* Examine index twice, and the backoffice lists the
 adapter's Search Manager box for Umbraco Search's index page.
+
+On a 19 site, the client checks as above, then: the indexes list Umbraco Search's indexes and no core
+Examine index, Umb_Content rebuilds to Succeeded and is recorded, Explore answers on
+Umb_PublishedContent, and the backoffice lists the Search Manager box for the index page.
 
 Sites are removed afterwards, also on failure (unless --keep).
 
@@ -88,7 +95,7 @@ def read_packages(folder):
 
     :param folder: the folder `dotnet pack -o` wrote to.
     :returns: a dict of package id to version.
-    :raises SystemExit: when the folder lacks the main package or the adapter.
+    :raises SystemExit: when the folder lacks the main package (or, before 19, the adapter).
     """
     packages = {}
     for nupkg in sorted(Path(folder).glob("*.nupkg")):
@@ -99,16 +106,18 @@ def read_packages(folder):
         meta = next(el for el in root if el.tag.endswith("metadata"))
         fields = {el.tag.split("}")[-1]: el.text for el in meta}
         packages[fields["id"]] = fields["version"]
-    for required in (PACKAGE_ID, ADAPTER_ID):
-        if required not in packages:
-            sys.exit(f"error: no {required} .nupkg in {folder}")
+    if PACKAGE_ID not in packages:
+        sys.exit(f"error: no {PACKAGE_ID} .nupkg in {folder}")
+    # The adapter package exists on 17 and 18 only (ADR 0024).
+    if int(packages[PACKAGE_ID].split(".")[0]) < 19 and ADAPTER_ID not in packages:
+        sys.exit(f"error: no {ADAPTER_ID} .nupkg in {folder}")
     return packages
 
 
 def declared_floor(major, prop):
     """The lowest version of a range Directory.Packages.props declares for a major.
 
-    :param major: 17 or 18.
+    :param major: 17, 18 or 19.
     :param prop: the range property, `UmbracoPackageRange` or `UmbracoSearchRange`.
     :returns: the floor version, e.g. `17.0.0`.
     :raises SystemExit: when Directory.Packages.props has no such range for the major.
@@ -124,7 +133,7 @@ def declared_floor(major, prop):
 def versions_to_try(major):
     """The declared floor of the major and its newest stable release, without duplicates.
 
-    :param major: 17 or 18.
+    :param major: 17, 18 or 19.
     :returns: the exact Umbraco versions.
     """
     latest = resolve_umbraco_version(str(major)) or sys.exit(f"error: no stable Umbraco {major} on nuget.org")
@@ -187,8 +196,10 @@ def call(session, method, url, body=None):
     :returns: the parsed JSON body.
     :raises SmokeFailure: when the status is not 200 or the body is not JSON.
     """
-    status, _, text = session.http.request(method, session.host + url, json_body=body,
-                                           headers={"Authorization": f"Bearer {session.token}"})
+    # From Umbraco 19 the harness signs in with a cookie session (token None): the cookies alone
+    # authenticate, and no Authorization header is sent. Before 19 the bearer token does.
+    headers = {"Authorization": f"Bearer {session.token}"} if session.token is not None else {}
+    status, _, text = session.http.request(method, session.host + url, json_body=body, headers=headers)
     if status != 200:
         raise SmokeFailure(f"{method} {url} returned HTTP {status}: {text[:300]}")
     try:
@@ -234,27 +245,54 @@ def check_client(session, package_version):
     return manifests
 
 
-def check_rebuild(session):
-    """Rebuild ExternalIndex through the queue and find the run in the persisted history.
+def check_rebuild(session, index="ExternalIndex"):
+    """Rebuild an index through the queue and find the run in the persisted history.
 
     :param session: the signed-in harness session.
+    :param index: the index to rebuild.
     :raises SmokeFailure: when the run is refused, fails, or is missing from the history.
     """
-    queued = call(session, "POST", f"{API}/rebuilds", {"indexNames": ["ExternalIndex"], "mode": "OneAtATime"})
-    check(not queued.get("refused"), f"POST /rebuilds refused ExternalIndex: {queued.get('refused')}")
+    queued = call(session, "POST", f"{API}/rebuilds", {"indexNames": [index], "mode": "OneAtATime"})
+    check(not queued.get("refused"), f"POST /rebuilds refused {index}: {queued.get('refused')}")
     deadline = time.monotonic() + 180
     while True:
-        run = next((r for r in call(session, "GET", f"{API}/rebuilds") if r.get("indexName") == "ExternalIndex"), None)
+        run = next((r for r in call(session, "GET", f"{API}/rebuilds") if r.get("indexName") == index), None)
         status = run and run.get("status")
         if status in ("Succeeded", "Failed", "Cancelled"):
             break
-        check(time.monotonic() < deadline, f"ExternalIndex rebuild still {status} after 180 seconds")
+        check(time.monotonic() < deadline, f"{index} rebuild still {status} after 180 seconds")
         time.sleep(2)
-    check(status == "Succeeded", f"ExternalIndex rebuild ended {status}: {run.get('error')}")
+    check(status == "Succeeded", f"{index} rebuild ended {status}: {run.get('error')}")
     latest = call(session, "GET", f"{API}/rebuilds/history/latest")
     text = json.dumps(latest)
-    check("ExternalIndex" in text, f"GET /rebuilds/history/latest has no ExternalIndex run: {text[:300]}")
-    say("POST /rebuilds rebuilt ExternalIndex to Succeeded, and the history records it")
+    check(index in text, f"GET /rebuilds/history/latest has no {index} run: {text[:300]}")
+    say(f"POST /rebuilds rebuilt {index} to Succeeded, and the history records it")
+
+
+def run_checks_19(session, indexes, manifests):
+    """The Umbraco 19 checks: Umbraco Search indexes only, a rebuild, Explore and the index page box.
+
+    :param session: the signed-in harness session.
+    :param indexes: what GET /indexes returned.
+    :param manifests: the private manifest list.
+    :raises SmokeFailure: on the first failing check.
+    """
+    engines = {i.get("name"): i.get("engine") for i in indexes}
+    for name in ("Umb_PublishedContent", "Umb_Content"):
+        check(engines.get(name) == "umbraco-search", f"GET /indexes has no Umbraco Search {name}: {engines}")
+    check(all(e == "umbraco-search" for e in engines.values()), f"GET /indexes lists a non-Umbraco Search index: {engines}")
+    say(f"GET /indexes lists the Umbraco Search indexes {sorted(engines)}")
+
+    check_rebuild(session, "Umb_Content")
+
+    result = call(session, "POST", f"{API}/explore/Umb_PublishedContent/search",
+                  {"filters": [], "skip": 0, "take": 10, "culture": None})
+    check(isinstance(result.get("hits"), list), f"POST /explore/Umb_PublishedContent/search: unexpected body {result}")
+    say("POST /explore/Umb_PublishedContent/search answers")
+
+    check(BOX_ALIAS in json.dumps(manifests),
+          "The backoffice does not list the Search Manager box for Umbraco Search's index page")
+    say("The backoffice lists the Search Manager box for Umbraco Search's index page")
 
 
 def run_checks(site, package_version, umbraco_search):
@@ -277,6 +315,9 @@ def run_checks(site, package_version, umbraco_search):
     manifests = check_client(session, package_version)
 
     indexes = call(session, "GET", f"{API}/indexes")
+    if int(site.umbraco_version.split(".")[0]) >= 19:
+        run_checks_19(session, indexes, manifests)
+        return
     names = [i.get("name") for i in indexes]
     for core in ("ExternalIndex", "InternalIndex", "MembersIndex"):
         check(core in names, f"GET /indexes has no {core}: {names}")
@@ -307,12 +348,12 @@ def smoke(root, umbraco, folder, packages, umbraco_search, keep):
     :param umbraco: the exact Umbraco version.
     :param folder: the folder of .nupkg files.
     :param packages: a dict of package id to version.
-    :param umbraco_search: also install the adapter and Umbraco Search.
+    :param umbraco_search: also install the adapter and Umbraco Search (17 and 18 only).
     :param keep: leave the site running instead of removing it.
     :returns: None when every check passed, else the failure message.
     """
     site = None
-    flavour = "search" if umbraco_search else "plain"
+    flavour = "search" if umbraco_search else "plain" if int(umbraco.split(".")[0]) < 19 else "builtin"
     try:
         site = scaffold(root, f"searchmanager-{umbraco}-{flavour}-{time.strftime('%H%M%S')}", umbraco)
         write_nuget_config(site, folder)
@@ -343,7 +384,7 @@ def main():
     p = argparse.ArgumentParser(prog="smoke_nupkg.py", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--packages", required=True, help="Folder of packed .nupkg files (dotnet pack -o)")
-    p.add_argument("--major", required=True, type=int, choices=(17, 18), help="Umbraco major the packages target")
+    p.add_argument("--major", required=True, type=int, choices=(17, 18, 19), help="Umbraco major the packages target")
     p.add_argument("--umbraco", action="append", help="Exact Umbraco version to try (repeatable; default: floor and latest)")
     p.add_argument("--only", choices=("plain", "search"), help="Run only the plain or only the Umbraco Search sites")
     p.add_argument("--root", help="Folder for the spawned sites (default: a new temp folder)")
@@ -358,14 +399,15 @@ def main():
         if umbraco.split(".")[0] != str(a.major):
             sys.exit(f"error: Umbraco {umbraco} is not Umbraco {a.major}")
     umbraco_versions = a.umbraco or versions_to_try(a.major)
-    flavours = [f == "search" for f in (["plain", "search"] if not a.only else [a.only])]
+    # 19 has one site per version: Umbraco Search is built in and there is no adapter package.
+    flavours = [False] if a.major >= 19 else [f == "search" for f in (["plain", "search"] if not a.only else [a.only])]
     root = Path(a.root) if a.root else Path(tempfile.mkdtemp(prefix="searchmanager-smoke-"))
     evict_from_cache(packages)
 
     results = {}
     for umbraco in umbraco_versions:
         for umbraco_search in flavours:
-            label = f"Umbraco {umbraco}" + (" + Umbraco Search" if umbraco_search else "")
+            label = f"Umbraco {umbraco}" + (" + Umbraco Search" if umbraco_search or a.major >= 19 else "")
             heading(f"{PACKAGE_ID} {version} on {label}")
             results[label] = smoke(root, umbraco, a.packages, packages, umbraco_search, a.keep)
             if results[label]:
