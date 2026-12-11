@@ -35,9 +35,9 @@ internal static class ExamineHits
                 ]
                 : [];
 
-        string? name =
-            (string.IsNullOrEmpty(culture) ? null : First($"nodeName_{culture.ToLowerInvariant()}"))
-            ?? First("nodeName");
+        string? name = (
+            string.IsNullOrEmpty(culture) ? null : First($"nodeName_{culture.ToLowerInvariant()}")
+        ) ?? First("nodeName");
 
         return new ExploreHit(
             Id: result.Id,

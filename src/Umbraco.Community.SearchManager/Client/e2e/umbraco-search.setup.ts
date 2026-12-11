@@ -14,8 +14,9 @@ test("rebuilds the empty Umbraco Search indexes", async ({ page }) => {
   await page.goto("/umbraco/section/settings");
 
   // The backoffice keeps its token in an httpOnly cookie and sends this placeholder, which the
-  // server swaps for the cookie's token.
-  const api = (path: string, init?: RequestInit) =>
+  // server swaps for the cookie's token. `init` is limited to a method and a string body because
+  // it is serialised into the page; a full RequestInit (streams, signals) cannot cross that boundary.
+  const api = (path: string, init?: { method?: string; body?: string }) =>
     page.evaluate(
       async ({ path, init }) => {
         const response = await fetch(`/umbraco/search-manager/api/v1${path}`, {

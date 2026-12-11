@@ -171,10 +171,9 @@ internal sealed class UmbracoSearchIndexSource : IIndexSource
         CancellationToken cancellationToken
     )
     {
-        ContentIndexRegistration registration =
-            _registrations.FirstOrDefault(candidate =>
-                string.Equals(candidate.IndexAlias, indexName, StringComparison.OrdinalIgnoreCase)
-            )
+        ContentIndexRegistration registration = _registrations.FirstOrDefault(candidate =>
+            string.Equals(candidate.IndexAlias, indexName, StringComparison.OrdinalIgnoreCase)
+        )
             ?? throw new InvalidOperationException(
                 $"Umbraco Search has no index called {indexName}."
             );

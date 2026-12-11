@@ -176,8 +176,7 @@ internal sealed class UmbracoSearchExploreSource : IExploreSource
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(query);
 
-        UmbracoSearcher searcher =
-            _searcherResolver?.GetSearcher(target.Name)
+        UmbracoSearcher searcher = _searcherResolver?.GetSearcher(target.Name)
             ?? throw new InvalidOperationException(
                 $"Umbraco Search has no searcher for {target.Name}"
             );

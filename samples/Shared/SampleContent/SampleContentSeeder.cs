@@ -78,11 +78,10 @@ public sealed class SampleContentSeeder(
             await languageService.CreateAsync(new Language("da-DK", "Danish (Denmark)"), user);
         }
 
-        IDataType textstring =
-            await dataTypeService.GetAsync(Constants.DataTypes.Guids.TextstringGuid)
-            ?? throw new InvalidOperationException("Textstring data type missing");
-        IDataType textarea =
-            await dataTypeService.GetAsync(Constants.DataTypes.Guids.TextareaGuid)
+        IDataType textstring = await dataTypeService.GetAsync(
+            Constants.DataTypes.Guids.TextstringGuid
+        ) ?? throw new InvalidOperationException("Textstring data type missing");
+        IDataType textarea = await dataTypeService.GetAsync(Constants.DataTypes.Guids.TextareaGuid)
             ?? throw new InvalidOperationException("Textarea data type missing");
 
         IContentType home = await CreateTypeAsync(

@@ -35,8 +35,7 @@ internal sealed class RebuildRunner(
         long? documentsAfter = null;
         try
         {
-            IIndexSource source =
-                registry.GetSource(run.Engine)
+            IIndexSource source = registry.GetSource(run.Engine)
                 ?? throw new RebuildRefusedException(
                     $"No index source is installed for the {run.Engine} engine."
                 );

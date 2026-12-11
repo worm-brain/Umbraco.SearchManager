@@ -176,10 +176,7 @@ public static partial class ScoreExplanationReader
             else if (description == "idf(), sum of:")
             {
                 // A phrase's idf is the sum of its words' idfs.
-                factors = factors with
-                {
-                    Idf = factors.Idf ?? detail.Value,
-                };
+                factors = factors with { Idf = factors.Idf ?? detail.Value };
                 continue;
             }
             else if (description.StartsWith("fieldNorm(", StringComparison.Ordinal))

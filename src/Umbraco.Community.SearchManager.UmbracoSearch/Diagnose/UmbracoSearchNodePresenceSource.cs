@@ -106,8 +106,7 @@ internal sealed class UmbracoSearchNodePresenceSource : INodePresenceSource
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(request);
 
-        UmbracoSearcher searcher =
-            _explore.SearcherFor(target.Name)
+        UmbracoSearcher searcher = _explore.SearcherFor(target.Name)
             ?? throw new NotSupportedException(
                 $"Umbraco Search has no searcher for {target.Name}."
             );
