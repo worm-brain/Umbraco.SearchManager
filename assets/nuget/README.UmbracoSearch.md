@@ -10,10 +10,10 @@ Use the same version as Umbraco Search Manager: `17.x` for Umbraco 17, `18.x` fo
 
 ```sh
 # Umbraco 17, with Umbraco Search 17.2.0 or later
-dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 17.0.0
+dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 17.1.0
 
 # Umbraco 18, with Umbraco Search 18.2.0 or later
-dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 18.0.0
+dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 18.1.0
 ```
 
 It brings in Umbraco Search Manager itself. No configuration is needed.

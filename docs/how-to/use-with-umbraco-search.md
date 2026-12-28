@@ -10,7 +10,7 @@ On a site that already has Umbraco Search set up, add the adapter at the same ve
 package:
 
 ```sh
-dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 17.0.0
+dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 17.1.0
 ```
 
 It needs Umbraco Search 17.2.0 or later on Umbraco 17, or 18.2.0 or later on Umbraco 18. No

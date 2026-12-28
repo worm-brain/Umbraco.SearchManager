@@ -13,10 +13,10 @@ Umbraco 19.
 
 ```sh
 # Umbraco 17
-dotnet add package Umbraco.Community.SearchManager --version 17.0.0
+dotnet add package Umbraco.Community.SearchManager --version 17.1.0
 
 # Umbraco 18
-dotnet add package Umbraco.Community.SearchManager --version 18.0.0
+dotnet add package Umbraco.Community.SearchManager --version 18.1.0
 
 # Umbraco 19
 dotnet add package Umbraco.Community.SearchManager --version 19.0.0
