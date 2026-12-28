@@ -1,5 +1,4 @@
 using Examine;
-using Umbraco.Cms.Search.Core.Models.Configuration;
 using Umbraco.Cms.Search.Provider.Examine.Services;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Explore;

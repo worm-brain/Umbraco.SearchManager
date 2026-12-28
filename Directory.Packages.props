@@ -12,6 +12,8 @@
     where a project references a package that also carries the range.
     UmbracoSearchRange / UmbracoSearchDevVersion: the same for the Umbraco Search add-on, which
     the adapter package builds against. Umbraco Search follows the CMS major in its versions.
+    On 19, Umbraco Search is part of Umbraco itself and the main package compiles the adapter's sources
+    (ADR 0024), so the main package carries the Umbraco Search range there.
   -->
   <PropertyGroup Condition="'$(UmbracoMajor)' == '17'">
     <UmbracoPackageRange>[17.0.0, 18.0.0)</UmbracoPackageRange>
@@ -25,11 +27,23 @@
     <UmbracoSearchRange>[18.2.0, 19.0.0)</UmbracoSearchRange>
     <UmbracoSearchDevVersion>18.2.0</UmbracoSearchDevVersion>
   </PropertyGroup>
+  <!-- 19 is a short-term-support release on net11.0 (ADR 0024). -->
+  <PropertyGroup Condition="'$(UmbracoMajor)' == '19'">
+    <UmbracoPackageRange>[19.0.0, 20.0.0)</UmbracoPackageRange>
+    <UmbracoDevVersion>19.0.0</UmbracoDevVersion>
+    <UmbracoSearchRange>[19.0.0, 20.0.0)</UmbracoSearchRange>
+    <UmbracoSearchDevVersion>19.0.0</UmbracoSearchDevVersion>
+  </PropertyGroup>
 
   <ItemGroup Label="Umbraco">
     <PackageVersion Include="Umbraco.Cms.Web.Website" Version="$(UmbracoPackageRange)" />
     <PackageVersion Include="Umbraco.Cms.Api.Management" Version="$(UmbracoPackageRange)" />
-    <PackageVersion Include="Umbraco.Cms.Examine.Lucene" Version="$(UmbracoPackageRange)" />
+    <!-- Umbraco 19 removed the built-in Examine integration, so this package has no 19.x (ADR 0024). -->
+    <PackageVersion
+      Include="Umbraco.Cms.Examine.Lucene"
+      Version="$(UmbracoPackageRange)"
+      Condition="'$(UmbracoMajor)' != '19'"
+    />
     <PackageVersion Include="Umbraco.Cms" Version="$(UmbracoDevVersion)" />
     <PackageVersion
       Include="Umbraco.Cms.DevelopmentMode.Backoffice"
@@ -44,10 +58,24 @@
     <PackageVersion Include="Umbraco.Cms.Search.Core" Version="$(UmbracoSearchRange)" />
     <!-- A range: the adapter reads the Examine provider's active physical index (ADR 0010). -->
     <PackageVersion Include="Umbraco.Cms.Search.Provider.Examine" Version="$(UmbracoSearchRange)" />
-    <PackageVersion Include="Umbraco.Cms.Search.BackOffice" Version="$(UmbracoSearchDevVersion)" />
+    <!-- Sample sites on 17 and 18 only: Umbraco 19 ships backoffice search itself. -->
+    <PackageVersion
+      Include="Umbraco.Cms.Search.BackOffice"
+      Version="$(UmbracoSearchDevVersion)"
+      Condition="'$(UmbracoMajor)' != '19'"
+    />
   </ItemGroup>
 
-  <ItemGroup Label="Security patches">
+  <!--
+    The pins below are for the 17 and 18 dependency graphs only (ADR 0024): 19 already resolves the 11.0.x
+    versions of these packages, and a direct reference to an older one is a downgrade (NU1605). Their
+    PackageReference items carry the same condition, except Microsoft.Bcl.Cryptography's: 19 pins it too, at its
+    own version (below), so it is referenced on every major.
+  -->
+  <ItemGroup
+    Label="Security patches (17 and 18)"
+    Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+  >
     <!--
       Patched versions of packages that Umbraco and Umbraco Search bring in transitively, referenced by the
       tests and sample sites only: 10.0.13 fixes the advisories published on 2026-10-13 (CVE-2026-84008 and
@@ -71,6 +99,16 @@
     -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup Label="Security patches (19)" Condition="'$(UmbracoMajor)' == '19'">
+    <!--
+      11.0.1 fixes GHSA-jhxf-6qff-p2jg (published 2026-12-10), which Umbraco 19.0.0 still resolves at 10.0.2.
+      The one advisory restore flags on 19, so the one pin; it is newer than what 19 resolves, so no downgrade.
+      Referenced by the tests and sample sites only. Remove it and its references once UmbracoDevVersion
+      resolves 11.0.1 or later.
+    -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">

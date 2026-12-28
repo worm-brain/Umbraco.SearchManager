@@ -1,7 +1,7 @@
 {
   "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
   "Title": "Umbraco Search Manager: Umbraco Search adapter",
-  "Description": "Adds Umbraco Search indexes to Umbraco Search Manager: health, rebuilds with history, Explore with filter chips, and a Search Manager box on Umbraco Search's index page. Install it on sites that use Umbraco Search.",
+  "Description": "Adds Umbraco Search indexes to Umbraco Search Manager: health, rebuilds with history, Explore with filter chips, and a Search Manager box on Umbraco Search's index page. Install it on Umbraco 17 and 18 sites that use Umbraco Search; on Umbraco 19 the main package includes it.",
   "IsSubPackageOf": "Umbraco.Community.SearchManager",
   "Category": "Search",
   "AlternateCategory": "Developer Tools",

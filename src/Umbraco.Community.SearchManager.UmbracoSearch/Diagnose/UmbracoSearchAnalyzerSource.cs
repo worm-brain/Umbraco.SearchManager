@@ -5,8 +5,6 @@ using Examine.Lucene.Search;
 using Examine.Search;
 using Lucene.Net.Index;
 using Microsoft.Extensions.Options;
-using Umbraco.Cms.Search.Core.Models.Configuration;
-using Umbraco.Cms.Search.Core.Services;
 using Umbraco.Cms.Search.Provider.Examine.Configuration;
 using Umbraco.Cms.Search.Provider.Examine.Services;
 using Umbraco.Community.SearchManager.Core.Diagnose;
@@ -14,7 +12,6 @@ using Umbraco.Community.SearchManager.Core.Explore;
 using Umbraco.Community.SearchManager.Features.Diagnose.Analysis;
 using Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 using Umbraco.Community.SearchManager.UmbracoSearch.Indexes;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Diagnose;
 

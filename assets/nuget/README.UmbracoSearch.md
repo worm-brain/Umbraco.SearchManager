@@ -18,6 +18,9 @@ dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 18.0.
 
 It brings in Umbraco Search Manager itself. No configuration is needed.
 
+There is no `19.x` adapter: on Umbraco 19, Umbraco Search is part of Umbraco and the `19.x` Umbraco
+Search Manager package includes what this adapter does.
+
 ## What it adds
 
 - Umbraco Search indexes in the Indexes view, with their health, document count and a Zero

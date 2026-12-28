@@ -11,20 +11,10 @@ using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.Entities;
 using Umbraco.Cms.Core.Services;
-using Umbraco.Cms.Infrastructure.Examine;
-using Umbraco.Cms.Search.Core.Models.Searching;
-using Umbraco.Cms.Search.Core.Models.Searching.Faceting;
-using Umbraco.Cms.Search.Core.Models.Searching.Filtering;
-using Umbraco.Cms.Search.Core.Models.Searching.Sorting;
-using Umbraco.Cms.Search.Core.Services;
-using Umbraco.Cms.Search.Core.Services.ContentIndexing;
 using Umbraco.Cms.Search.Provider.Examine.Services;
 using Umbraco.Community.SearchManager.Core.Explore;
 using Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 using ExploreFilter = Umbraco.Community.SearchManager.Core.Explore.Filter;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
-using SearchFilter = Umbraco.Cms.Search.Core.Models.Searching.Filtering.Filter;
-using UmbracoSearcher = Umbraco.Cms.Search.Core.Services.ISearcher;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Tests.Explore;
 
@@ -56,11 +46,7 @@ public class UmbracoSearchExploreSourceTests
         _searcher
             .SearchAsync(default!)
             .ReturnsForAnyArgs(
-                new Umbraco.Cms.Search.Core.Models.Searching.SearchResult(
-                    1,
-                    [new Document(Home, UmbracoObjectTypes.Document)],
-                    []
-                )
+                new SearchResult(1, [new SearchDocument(Home, UmbracoObjectTypes.Document)], [])
             );
         IContentType blogPost = Substitute.For<IContentType>();
         blogPost.Key.Returns(BlogPost);
@@ -185,25 +171,24 @@ public class UmbracoSearchExploreSourceTests
         );
 
         // Assert
-        await _searcher
-            .Received(1)
-            .SearchAsync(
-                Alias,
-                "summer",
-                Arg.Is<IEnumerable<SearchFilter>>(filters =>
-                    filters.Single() is KeywordFilter
-                    && ((KeywordFilter)filters.Single()).Values.Single()
-                        == "8c5f6c9a-1d1b-4c43-9b0a-6f7bdbd0a1e2"
-                ),
-                null,
-                null,
-                "en-US",
-                null,
-                Arg.Is<AccessContext>(context => context.Bypass),
-                0,
-                20,
-                0
-            );
+        await UmbracoSearchCalls.SearchAsync(
+            _searcher.Received(1),
+            Alias,
+            "summer",
+            Arg.Is<IEnumerable<SearchFilter>>(filters =>
+                filters.Single() is KeywordFilter
+                && ((KeywordFilter)filters.Single()).Values.Single()
+                    == "8c5f6c9a-1d1b-4c43-9b0a-6f7bdbd0a1e2"
+            ),
+            null,
+            null,
+            "en-US",
+            null,
+            Arg.Is<AccessContext>(context => context.Bypass),
+            0,
+            20,
+            0
+        );
     }
 
     [Fact]
@@ -216,23 +201,22 @@ public class UmbracoSearchExploreSourceTests
         Assert.Multiple(
             () => Assert.True(result.NewestFirst),
             () =>
-                _searcher
-                    .Received(1)
-                    .SearchAsync(
-                        Alias,
-                        null,
-                        Arg.Any<IEnumerable<SearchFilter>>(),
-                        null,
-                        Arg.Is<IEnumerable<Sorter>>(sorters =>
-                            sorters.Single() is DateTimeOffsetSorter
-                        ),
-                        null,
-                        null,
-                        Arg.Any<AccessContext>(),
-                        0,
-                        20,
-                        0
-                    )
+                UmbracoSearchCalls.SearchAsync(
+                    _searcher.Received(1),
+                    Alias,
+                    null,
+                    Arg.Any<IEnumerable<SearchFilter>>(),
+                    null,
+                    Arg.Is<IEnumerable<Sorter>>(sorters =>
+                        sorters.Single() is DateTimeOffsetSorter
+                    ),
+                    null,
+                    null,
+                    Arg.Any<AccessContext>(),
+                    0,
+                    20,
+                    0
+                )
         );
     }
 
@@ -272,21 +256,20 @@ public class UmbracoSearchExploreSourceTests
         Assert.Multiple(
             () => Assert.Equal(0, Assert.Single(result.Skipped).Index),
             () =>
-                _searcher
-                    .Received(1)
-                    .SearchAsync(
-                        Alias,
-                        null,
-                        Arg.Is<IEnumerable<SearchFilter>>(filters => !filters.Any()),
-                        Arg.Any<IEnumerable<Facet>>(),
-                        Arg.Any<IEnumerable<Sorter>>(),
-                        Arg.Any<string>(),
-                        Arg.Any<string>(),
-                        Arg.Any<AccessContext>(),
-                        Arg.Any<int>(),
-                        Arg.Any<int>(),
-                        Arg.Any<int>()
-                    )
+                UmbracoSearchCalls.SearchAsync(
+                    _searcher.Received(1),
+                    Alias,
+                    null,
+                    Arg.Is<IEnumerable<SearchFilter>>(filters => !filters.Any()),
+                    Arg.Any<IEnumerable<Facet>>(),
+                    Arg.Any<IEnumerable<Sorter>>(),
+                    Arg.Any<string>(),
+                    Arg.Any<string>(),
+                    Arg.Any<AccessContext>(),
+                    Arg.Any<int>(),
+                    Arg.Any<int>(),
+                    Arg.Any<int>()
+                )
         );
     }
 

@@ -1,6 +1,6 @@
 # ADR 0022: Observe core Examine rebuilds by decorating IIndexRebuilder
 
-- Status: Accepted
+- Status: Accepted; applies to the 17 and 18 lines. Umbraco 19 removed `IIndexRebuilder` with core Examine, so the 19 package leaves this out (ADR 0024).
 - Date: 2026-10-13
 - Issues: Record core Examine rebuilds started outside Search Manager; show Incomplete health
   after a failed core rebuild

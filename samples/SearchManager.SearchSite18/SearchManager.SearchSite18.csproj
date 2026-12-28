@@ -30,9 +30,15 @@
     <PackageReference Include="Umbraco.Cms" />
     <PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" />
     <!-- A patched version of an Umbraco transitive dependency (Directory.Packages.props). Remove once Umbraco ships it. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference
+      Include="System.Security.Cryptography.Pkcs"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
-    <PackageReference Include="MessagePack" />
+    <PackageReference
+      Include="MessagePack"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
   </ItemGroup>
 
   <ItemGroup>
@@ -45,7 +51,11 @@
       Include="Umbraco.Cms.Search.Provider.Examine"
       VersionOverride="$(UmbracoSearchDevVersion)"
     />
-    <PackageReference Include="Umbraco.Cms.Search.BackOffice" />
+    <!-- Has no 19.x (Umbraco 19 ships backoffice search), so a 19 solution build, which skips this site, must not restore it. -->
+    <PackageReference
+      Include="Umbraco.Cms.Search.BackOffice"
+      Condition="'$(UmbracoMajor)' != '19'"
+    />
   </ItemGroup>
 
   <ItemGroup>

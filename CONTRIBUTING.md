@@ -111,16 +111,17 @@ conventions a change should follow.
 src/
   Umbraco.Community.SearchManager.Core/          contracts, the search syntax parser, the Lucene compiler, the rebuild queue; no Umbraco references
   Umbraco.Community.SearchManager/               the Umbraco package: API, Examine sources, rebuilds, history, backoffice client (Client/)
-  Umbraco.Community.SearchManager.UmbracoSearch/ the Umbraco Search adapter package
+  Umbraco.Community.SearchManager.UmbracoSearch/ the Umbraco Search adapter package (17/18); compiled into the main package on 19
 tests/                                           xUnit v3 test projects, and the packed nupkg smoke test (package-smoke/)
-samples/                                         Umbraco 17 and 18 sample sites, with and without Umbraco Search
+samples/                                         Umbraco 17 and 18 sample sites, with and without Umbraco Search, and one Umbraco 19 site
 docs/                                            the public documentation
 ```
 
 Code is organised by feature folder, not by technical layer: each feature owns its endpoint, DTOs,
 handler and client elements. The Core project must not reference Umbraco packages. The main
-package must not reference Umbraco Search; only the adapter does, because Umbraco Search brings
-Examine 4 and would upgrade every site.
+package must not reference Umbraco Search on 17 and 18; only the adapter does, because Umbraco
+Search brings Examine 4 and would upgrade every site. On 19 Umbraco Search is part of Umbraco, so
+the main package compiles the adapter's sources in (ADR 0024).
 
 ## Prerequisites
 
@@ -132,8 +133,10 @@ Examine 4 and would upgrade every site.
 ## Build and run
 
 The package builds once per Umbraco major. `dotnet build` targets Umbraco 17;
-`-p:UmbracoMajor=18` targets Umbraco 18. Major-specific code goes only in paired `*.V17.cs` and
-`*.V18.cs` files.
+`-p:UmbracoMajor=18` targets Umbraco 18 and `-p:UmbracoMajor=19` Umbraco 19 (.NET 11, so the
+.NET 11 SDK in `global.json` is needed, with the .NET 10 runtime for 17 and 18). Major-specific code
+goes only in paired files: `*.V17.cs` and `*.V18.cs`, a `*.V18.cs` guarded
+`UMBRACO_18 || UMBRACO_19` for code 18 and 19 share, or `*.V17.cs` and `*.V19.cs` where 19 differs.
 
 ```sh
 # The backoffice client (its output is gitignored)
@@ -149,11 +152,12 @@ dotnet run --project samples/SearchManager.Site17
 | `SearchManager.Site18` | 18 | No | https://localhost:44381 |
 | `SearchManager.SearchSite17` | 17 | Yes | https://localhost:44382 |
 | `SearchManager.SearchSite18` | 18 | Yes | https://localhost:44383 |
+| `SearchManager.Site19` | 19 | Built in | https://localhost:44384 |
 
-Run the Umbraco 18 sites with `-p:UmbracoMajor=18`. Each sample site runs on one major. A solution
+Run the Umbraco 18 sites with `-p:UmbracoMajor=18` and `Site19` with `-p:UmbracoMajor=19`. Each sample site runs on one major. A solution
 build for the other major skips it, and building or running it on its own for the other major fails
 with the switch to use. Every sample site installs itself on first run (SQLite), seeds about 200
-content items and a custom `ProductIndex`, and signs in with `admin@example.com` / `1234567890`
+content items (and on 17 and 18 a custom `ProductIndex`), and signs in with `admin@example.com` / `1234567890`
 (development only). If the first run is interrupted, delete the site's `umbraco` folder and start
 again.
 
@@ -162,25 +166,28 @@ the new files.
 
 ## Test
 
-Run every suite before you commit, for both majors when your change touches Umbraco APIs:
+Run every suite before you commit, for every major when your change touches Umbraco APIs:
 
 ```sh
 dotnet build && dotnet test
 dotnet build -p:UmbracoMajor=18 && dotnet test --solution Umbraco.Community.SearchManager.slnx -p:UmbracoMajor=18
+dotnet build -p:UmbracoMajor=19 && dotnet test --solution Umbraco.Community.SearchManager.slnx -p:UmbracoMajor=19
 
 cd src/Umbraco.Community.SearchManager/Client
 bun run format:check && bun run typecheck && bun run test && bun run build
-bun run e2e   # Playwright on all four sample sites, on their own ports (44390-44393)
+bun run e2e   # Playwright on all five sample sites, on their own ports (44390-44394)
 ```
 
-`E2E_SITES=17` runs the end-to-end tests on the Umbraco 17 sites only. Before the tests start, `e2e/prepare.ts`
+`E2E_SITES=17` runs the end-to-end tests on the Umbraco 17 sites only. The Umbraco 19 site has no
+core Examine indexes, so it runs only the `*.umbraco-search.spec.ts` specs. Before the tests start, `e2e/prepare.ts`
 gives each site with no database its first boot (install, sample content, indexing) and retries it
 on a fresh database if it stalls: on SQLite, a fresh Umbraco Search site can deadlock in Umbraco's
 cache instruction sync (Umbraco issue 23940), and the deadlock never clears. Stop any running sample site
 first: a locked DLL shows up as build errors.
 
 The release workflow also installs the packed nupkgs on clean sites of each major's lowest
-supported Umbraco version and its newest release, with and without Umbraco Search. To run it
+supported Umbraco version and its newest release, with and without Umbraco Search on 17 and 18.
+To run it
 locally after `dotnet pack -o artifacts`:
 
 ```sh

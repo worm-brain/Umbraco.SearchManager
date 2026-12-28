@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Infrastructure.Manifest;
-using Umbraco.Cms.Search.Core.Notifications;
 using Umbraco.Community.SearchManager.Core.Diagnose;
 using Umbraco.Community.SearchManager.Core.Explore;
 using Umbraco.Community.SearchManager.Core.Indexes;
@@ -21,13 +20,16 @@ namespace Umbraco.Community.SearchManager.UmbracoSearch;
 /// core Examine indexes are listed first.
 /// </summary>
 [ComposeAfter(typeof(SearchManagerComposer))]
-public sealed class UmbracoSearchManagerComposer : IComposer
+public sealed partial class UmbracoSearchManagerComposer : IComposer
 {
     /// <summary>Adds the adapter's services.</summary>
     /// <param name="builder">The Umbraco builder.</param>
     public void Compose(IUmbracoBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
+
+        // Reads the physical indexes: Umbraco's diagnostics on 17 and 18, the adapter's own on 19.
+        AddIndexDiagnostics(builder);
 
         builder.Services.AddSingleton<IIndexSource, UmbracoSearchIndexSource>();
 
@@ -58,4 +60,11 @@ public sealed class UmbracoSearchManagerComposer : IComposer
             UmbracoSearchRebuildNotificationHandler
         >();
     }
+
+    /// <summary>
+    /// Registers what reads a physical index's diagnostics, where Umbraco does not
+    /// (UmbracoSearchManagerComposer.V17.cs and .V19.cs).
+    /// </summary>
+    /// <param name="builder">The Umbraco builder.</param>
+    private static partial void AddIndexDiagnostics(IUmbracoBuilder builder);
 }

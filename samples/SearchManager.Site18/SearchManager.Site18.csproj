@@ -30,9 +30,15 @@
     <PackageReference Include="Umbraco.Cms" />
     <PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" />
     <!-- A patched version of an Umbraco transitive dependency (Directory.Packages.props). Remove once Umbraco ships it. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference
+      Include="System.Security.Cryptography.Pkcs"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
-    <PackageReference Include="MessagePack" />
+    <PackageReference
+      Include="MessagePack"
+      Condition="'$(UmbracoMajor)' == '17' or '$(UmbracoMajor)' == '18'"
+    />
   </ItemGroup>
 
   <ItemGroup>

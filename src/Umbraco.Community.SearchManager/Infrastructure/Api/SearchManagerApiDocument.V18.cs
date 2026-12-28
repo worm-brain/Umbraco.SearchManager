@@ -1,4 +1,4 @@
-#if UMBRACO_18
+#if UMBRACO_18 || UMBRACO_19
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +10,7 @@ using HttpJsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
 namespace Umbraco.Community.SearchManager.Infrastructure.Api;
 
 /// <summary>
-/// Umbraco 18: the API document is a Microsoft.AspNetCore.OpenApi document registered with
+/// Umbraco 18 and 19: the API document is a Microsoft.AspNetCore.OpenApi document registered with
 /// Umbraco's <c>AddBackOfficeOpenApiDocument</c> (the shape the 18.2 <c>umbraco-extension</c>
 /// template generates; present since 18.0.0).
 /// </summary>

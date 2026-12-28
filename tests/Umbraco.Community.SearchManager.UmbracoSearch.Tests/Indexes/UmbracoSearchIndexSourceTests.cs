@@ -6,15 +6,10 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Models;
-using Umbraco.Cms.Infrastructure.Examine;
-using Umbraco.Cms.Search.Core.Models.Indexing;
-using Umbraco.Cms.Search.Core.Services;
-using Umbraco.Cms.Search.Core.Services.ContentIndexing;
 using Umbraco.Cms.Search.Provider.Examine.Configuration;
 using Umbraco.Cms.Search.Provider.Examine.Services;
 using Umbraco.Community.SearchManager.Core.Indexes;
 using Umbraco.Community.SearchManager.UmbracoSearch.Indexes;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Tests.Indexes;
 
@@ -97,11 +92,10 @@ public class UmbracoSearchIndexSourceTests
     public void ClaimedExamineIndexNames_OtherProvider_ClaimsNothing()
     {
         // Arrange
-        _options.RegisterContentIndex<
-            IOtherIndexer,
-            Umbraco.Cms.Search.Core.Services.ISearcher,
-            IDraftContentChangeStrategy
-        >("Elastic_Content", UmbracoObjectTypes.Document);
+        _options.RegisterContentIndex<IOtherIndexer, UmbracoSearcher, IDraftContentChangeStrategy>(
+            "Elastic_Content",
+            UmbracoObjectTypes.Document
+        );
 
         // Act
         UmbracoSearchIndexSource source = CreateSource();
@@ -116,8 +110,8 @@ public class UmbracoSearchIndexSourceTests
         // Arrange
         RegisterExamine<IDraftContentChangeStrategy>("Umb_Content", UmbracoObjectTypes.Document);
         IIndexer indexer = Substitute.For<IIndexer>();
-        indexer
-            .GetMetadataAsync("Umb_Content")
+        UmbracoSearchCalls
+            .GetMetadataAsync(indexer, "Umb_Content")
             .ThrowsAsync(new InvalidOperationException("Lock obtain timed out"));
         _resolver.GetIndexer("Umb_Content").Returns(indexer);
 
@@ -399,8 +393,8 @@ public class UmbracoSearchIndexSourceTests
     private void Metadata(string alias, long documents, HealthStatus health)
     {
         IIndexer indexer = Substitute.For<IIndexer>();
-        indexer
-            .GetMetadataAsync(alias)
+        UmbracoSearchCalls
+            .GetMetadataAsync(indexer, alias)
             .Returns(new IndexMetadata(documents, health, "search-examine-provider"));
         _resolver.GetIndexer(alias).Returns(indexer);
     }
@@ -418,7 +412,6 @@ public class UmbracoSearchIndexSourceTests
             });
 
         IIndexDiagnostics diagnostics = Substitute.For<IIndexDiagnostics>();
-        diagnostics.IsHealthy().Returns(Attempt<string?>.Succeed());
         diagnostics.GetFieldNames().Returns(fields);
         diagnostics.GetDocumentCount().Returns(documents);
         diagnostics.Metadata.Returns(new Dictionary<string, object?>());

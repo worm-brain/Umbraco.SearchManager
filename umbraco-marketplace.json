@@ -51,7 +51,7 @@
   "RelatedPackages": [
     {
       "PackageId": "Umbraco.Community.SearchManager.UmbracoSearch",
-      "Description": "Adds Umbraco Search indexes to Search Manager. Install it on sites that use Umbraco Search."
+      "Description": "Adds Umbraco Search indexes to Search Manager on Umbraco 17 and 18. Install it on sites that use Umbraco Search. On Umbraco 19 the main package includes it."
     }
   ]
 }

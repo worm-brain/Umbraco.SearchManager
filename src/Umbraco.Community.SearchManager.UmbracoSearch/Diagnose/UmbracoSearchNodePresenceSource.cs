@@ -7,20 +7,11 @@ using Lucene.Net.Index;
 using Lucene.Net.Search;
 using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core.Models;
-using Umbraco.Cms.Search.Core.Models.Configuration;
-using Umbraco.Cms.Search.Core.Models.Searching;
-using Umbraco.Cms.Search.Core.Models.Searching.Filtering;
-using Umbraco.Cms.Search.Core.Services;
-using Umbraco.Cms.Search.Core.Services.ContentIndexing;
 using Umbraco.Community.SearchManager.Core.Diagnose;
 using Umbraco.Community.SearchManager.Core.Explore;
 using Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 using Umbraco.Community.SearchManager.UmbracoSearch.Indexes;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
-using SearchFieldNames = Umbraco.Cms.Search.Core.Constants.FieldNames;
-using SearchFilter = Umbraco.Cms.Search.Core.Models.Searching.Filtering.Filter;
 using SearchManagerFilter = Umbraco.Community.SearchManager.Core.Explore.Filter;
-using UmbracoSearcher = Umbraco.Cms.Search.Core.Services.ISearcher;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Diagnose;
 
@@ -124,7 +115,14 @@ internal sealed class UmbracoSearchNodePresenceSource : INodePresenceSource
                 .GetValueOrDefault(node.Key)
             : null;
 
-        long inIndex = await CountAsync(searcher, target.Name, null, [onlyNode], culture);
+        long inIndex = await CountAsync(
+            searcher,
+            target.Name,
+            null,
+            [onlyNode],
+            culture,
+            cancellationToken
+        );
         var clauses = new List<ClauseMatch>();
         for (int position = 0; position < filters.Count; position++)
         {
@@ -137,7 +135,8 @@ internal sealed class UmbracoSearchNodePresenceSource : INodePresenceSource
                     target.Name,
                     alone.Query,
                     [.. alone.Filters.Select(filter => filter.Filter), onlyNode],
-                    culture
+                    culture,
+                    cancellationToken
                 ) > 0
                 : null;
             IReadOnlyList<string> stored =
@@ -157,7 +156,8 @@ internal sealed class UmbracoSearchNodePresenceSource : INodePresenceSource
                 target.Name,
                 whole.Query,
                 [.. whole.Filters.Select(filter => filter.Filter), onlyNode],
-                culture
+                culture,
+                cancellationToken
             ) > 0;
         return new NodeMatchResult(
             inIndex > 0,
@@ -316,7 +316,16 @@ internal sealed class UmbracoSearchNodePresenceSource : INodePresenceSource
         foreach (string? culture in node.Cultures.Select(culture => culture.Iso).Prepend(null))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (await CountAsync(searcher, alias, null, [OnlyNode(node)], culture) > 0)
+            if (
+                await CountAsync(
+                    searcher,
+                    alias,
+                    null,
+                    [OnlyNode(node)],
+                    culture,
+                    cancellationToken
+                ) > 0
+            )
             {
                 count++;
                 if (culture is not null)
@@ -335,20 +344,20 @@ internal sealed class UmbracoSearchNodePresenceSource : INodePresenceSource
         string alias,
         string? query,
         IReadOnlyList<SearchFilter> filters,
-        string? culture
+        string? culture,
+        CancellationToken cancellationToken
     )
     {
-        Umbraco.Cms.Search.Core.Models.Searching.SearchResult result = await searcher.SearchAsync(
+        SearchResult result = await UmbracoSearchApi.SearchAsync(
+            searcher,
             alias,
-            query: query,
-            filters: filters,
-            facets: null,
+            query,
+            filters,
             sorters: null,
-            culture: culture,
-            segment: null,
-            accessContext: AccessContext.BypassProtection(),
+            culture,
             skip: 0,
-            take: 1
+            take: 1,
+            cancellationToken
         );
         return result.Total;
     }

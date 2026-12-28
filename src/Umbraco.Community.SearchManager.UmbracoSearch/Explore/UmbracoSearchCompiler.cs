@@ -1,11 +1,8 @@
 using System.Globalization;
 using Umbraco.Cms.Core.Models;
-using Umbraco.Cms.Search.Core.Models.Searching.Filtering;
 using Umbraco.Cms.Search.Provider.Examine.Configuration;
 using Umbraco.Community.SearchManager.Core.Explore;
 using ExploreFilter = Umbraco.Community.SearchManager.Core.Explore.Filter;
-using SearchFieldNames = Umbraco.Cms.Search.Core.Constants.FieldNames;
-using SearchFilter = Umbraco.Cms.Search.Core.Models.Searching.Filtering.Filter;
 
 namespace Umbraco.Community.SearchManager.UmbracoSearch.Explore;
 

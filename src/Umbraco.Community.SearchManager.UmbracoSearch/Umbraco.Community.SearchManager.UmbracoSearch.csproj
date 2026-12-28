@@ -11,6 +11,14 @@
     <NuGetAuditMode>direct</NuGetAuditMode>
   </PropertyGroup>
 
+  <!--
+    Umbraco 17 and 18 only (ADR 0024). On 19, Umbraco Search is part of Umbraco and the main package compiles
+    these sources itself, so this project is neither built nor packed there (Directory.Build.targets).
+  -->
+  <PropertyGroup Condition="'$(UmbracoMajor)' == '19'">
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
   <PropertyGroup>
     <PackageId>Umbraco.Community.SearchManager.UmbracoSearch</PackageId>
     <Product>Umbraco.Community.SearchManager.UmbracoSearch</Product>
