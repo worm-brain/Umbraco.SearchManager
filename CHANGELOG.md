@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [17.1.0], [18.1.0] and [19.0.0] - 2027-01-01
+
 ### Added
 
 - An Umbraco 19 line (`19.x`, .NET 11). Umbraco 19 replaced its built-in Examine integration with

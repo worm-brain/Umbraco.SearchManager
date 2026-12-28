@@ -130,10 +130,10 @@ Umbraco 18 and `19.x` for Umbraco 19. Pick the line that matches your site:
 
 ```sh
 # Umbraco 17
-dotnet add package Umbraco.Community.SearchManager --version 17.0.0
+dotnet add package Umbraco.Community.SearchManager --version 17.1.0
 
 # Umbraco 18
-dotnet add package Umbraco.Community.SearchManager --version 18.0.0
+dotnet add package Umbraco.Community.SearchManager --version 18.1.0
 
 # Umbraco 19
 dotnet add package Umbraco.Community.SearchManager --version 19.0.0
@@ -143,7 +143,7 @@ On an Umbraco 17 or 18 site that uses [Umbraco Search](https://github.com/umbrac
 add the adapter too, at the same version:
 
 ```sh
-dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 17.0.0
+dotnet add package Umbraco.Community.SearchManager.UmbracoSearch --version 17.1.0
 ```
 
 Use the newest version of your line listed on
